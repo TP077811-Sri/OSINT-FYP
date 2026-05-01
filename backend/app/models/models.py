@@ -90,7 +90,8 @@ class SocialPost(db.Model):
     comments_count   = db.Column(db.Integer, default=0)
     posted_at        = db.Column(db.DateTime)                     # original post timestamp
     collected_at     = db.Column(db.DateTime, default=datetime.utcnow)
-    evidence_hash    = db.Column(db.String(64))                   # SHA-256 hash for integrity
+    evidence_hash     = db.Column(db.String(64))    # SHA-256 (primary forensic hash)
+    evidence_hash_md5 = db.Column(db.String(32))    # MD5 (secondary, legacy forensic tools)
 
     # Relationships
     media_files  = db.relationship("MediaFile", backref="post", lazy=True, cascade="all, delete-orphan")
@@ -126,8 +127,9 @@ class MediaFile(db.Model):
     post_id        = db.Column(db.Integer, db.ForeignKey("social_posts.id"), nullable=False)
     file_path      = db.Column(db.Text)
     file_type      = db.Column(db.String(50))         # image | video
-    file_size      = db.Column(db.Integer)            # bytes
-    evidence_hash  = db.Column(db.String(64))         # SHA-256
+    file_size         = db.Column(db.Integer)         # bytes
+    evidence_hash     = db.Column(db.String(64))      # SHA-256
+    evidence_hash_md5 = db.Column(db.String(32))      # MD5
     # EXIF data
     gps_latitude   = db.Column(db.Float)
     gps_longitude  = db.Column(db.Float)
@@ -166,7 +168,8 @@ class OSINTResult(db.Model):
     query         = db.Column(db.String(255), nullable=False) # the value looked up
     result_data   = db.Column(db.JSON)                        # full API response as JSON
     summary       = db.Column(db.Text)                        # human readable summary
-    evidence_hash = db.Column(db.String(64))                  # SHA-256 of result_data
+    evidence_hash     = db.Column(db.String(64))   # SHA-256
+    evidence_hash_md5 = db.Column(db.String(32))   # MD5
     queried_at    = db.Column(db.DateTime, default=datetime.utcnow)
 
     def to_dict(self):
